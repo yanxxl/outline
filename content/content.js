@@ -2,34 +2,43 @@
 
 // Create sidebar element
 function createSidebar() {
-  // Check if sidebar already exists
-  if (document.getElementById('html-outline-sidebar')) {
-    return;
+  try {
+    // Check if sidebar already exists
+    if (document.getElementById('html-outline-sidebar')) {
+      console.log('HTML Outline: Sidebar already exists');
+      return true; // Sidebar already exists
+    }
+    
+    const sidebar = document.createElement('div');
+    sidebar.id = 'html-outline-sidebar';
+    
+    sidebar.innerHTML = `
+      <div id="html-outline-header">
+        <h2 id="html-outline-title">Page Outline</h2>
+        <button id="html-outline-close">&times;</button>
+      </div>
+      <div id="html-outline-container">
+        <div class="html-outline-no-headings">Loading outline...</div>
+      </div>
+      <div class="html-outline-instructions">
+        Click on any heading to navigate to that section of the page.
+      </div>
+    `;
+    
+    document.body.appendChild(sidebar);
+    
+    // Add event listeners
+    document.getElementById('html-outline-close').addEventListener('click', toggleSidebar);
+    
+    // Load headings
+    loadOutline();
+    
+    console.log('HTML Outline: Sidebar created successfully');
+    return true; // Sidebar created successfully
+  } catch (error) {
+    console.error('HTML Outline: Error creating sidebar:', error);
+    return false;
   }
-  
-  const sidebar = document.createElement('div');
-  sidebar.id = 'html-outline-sidebar';
-  
-  sidebar.innerHTML = `
-    <div id="html-outline-header">
-      <h2 id="html-outline-title">Page Outline</h2>
-      <button id="html-outline-close">&times;</button>
-    </div>
-    <div id="html-outline-container">
-      <div class="html-outline-no-headings">Loading outline...</div>
-    </div>
-    <div class="html-outline-instructions">
-      Click on any heading to navigate to that section of the page.
-    </div>
-  `;
-  
-  document.body.appendChild(sidebar);
-  
-  // Add event listeners
-  document.getElementById('html-outline-close').addEventListener('click', toggleSidebar);
-  
-  // Load headings
-  loadOutline();
 }
 
 // Toggle sidebar visibility
@@ -42,13 +51,25 @@ function toggleSidebar() {
 
 // Load and display outline
 function loadOutline() {
-  const headings = extractHeadings();
-  displayOutline(headings);
+  try {
+    console.log('HTML Outline: Loading outline');
+    const headings = extractHeadings();
+    console.log('HTML Outline: Found', headings.length, 'headings');
+    displayOutline(headings);
+  } catch (error) {
+    console.error('HTML Outline: Error loading outline:', error);
+    const container = document.getElementById('html-outline-container');
+    if (container) {
+      container.innerHTML = '<div class="html-outline-no-headings">Error loading outline</div>';
+    }
+  }
 }
 
 function extractHeadings() {
   const headings = [];
   const headingElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+  
+  console.log('HTML Outline: Found', headingElements.length, 'heading elements');
   
   headingElements.forEach((element, index) => {
     // Add a temporary ID if the element doesn't have one
@@ -142,9 +163,20 @@ function getCurrentHeading() {
 // Send message to background script when requested
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'toggleSidebar') {
-    createSidebar();
-    toggleSidebar();
-    sendResponse({ success: true });
+    // Ensure DOM is ready before creating sidebar
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        createSidebar();
+        toggleSidebar();
+        sendResponse({ success: true });
+      });
+    } else {
+      createSidebar();
+      toggleSidebar();
+      sendResponse({ success: true });
+    }
+    // Return true to indicate we'll send a response asynchronously
+    return true;
   } else if (request.action === 'getCurrentHeading') {
     const headingId = getCurrentHeading();
     sendResponse({ headingId: headingId });
@@ -176,9 +208,6 @@ window.addEventListener('scroll', () => {
   }, 100);
 });
 
-// Create sidebar when the page loads
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', createSidebar);
-} else {
-  createSidebar();
-}
+// Initialize sidebar when the page loads
+// We'll create the sidebar only when requested to avoid interfering with page layout
+// createSidebar is called when the user clicks the browser action button

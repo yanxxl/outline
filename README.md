@@ -39,6 +39,17 @@ To test the extension:
 4. Click on different headings in the outline to navigate
 5. Scroll through the page to see the outline highlighting update
 
+## Troubleshooting
+
+If the outline is not showing:
+
+1. Make sure the extension is properly loaded in `about:debugging`
+2. Check the browser console for any error messages (Ctrl+Shift+J or Cmd+Option+J)
+3. Refresh the page after loading the extension
+4. Ensure the page has HTML headings (h1-h6 elements)
+5. Try clicking the extension icon twice to toggle the sidebar off and on again
+6. Check that the content script is being injected by looking for "HTML Outline" in the page source
+
 ## Development
 
 ### Project Structure

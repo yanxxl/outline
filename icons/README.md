@@ -1,13 +1,21 @@
 # Icons for HTML Outline Generator
 
-This extension requires icons in the following sizes:
-- 16x16 px (icon16.png)
-- 32x32 px (icon32.png)
-- 48x48 px (icon48.png)
-- 128x128 px (icon128.png)
+This extension can use icons in the following sizes:
+- 16x16 px
+- 32x32 px
+- 48x48 px
+- 128x128 px
 
-You can create these icons by:
-1. Converting the icon.svg file to PNG format at the required sizes
-2. Using an online converter or image editing software
+For development purposes, Firefox will use the SVG icon (icon.svg) which works at any size.
 
-For development purposes, Firefox will use the SVG icon even if the PNG files are missing.
+If you want to create PNG icons, you can:
+1. Convert the icon.svg file to PNG format at the required sizes
+2. Use an online converter like https://convertio.co/svg-png/
+3. Use image editing software like GIMP or Photoshop
+4. Use command line tools like ImageMagick:
+   ```
+   convert -background none -resize 16x16 icon.svg icon16.png
+   convert -background none -resize 32x32 icon.svg icon32.png
+   convert -background none -resize 48x48 icon.svg icon48.png
+   convert -background none -resize 128x128 icon.svg icon128.png
+   ```
