@@ -5,9 +5,10 @@ This Firefox extension generates a navigable outline from HTML headings (h1-h6) 
 ## Features
 
 - Automatically extracts all headings (h1-h6) from the current page
-- Displays a structured outline with proper indentation based on heading levels
+- Displays a structured outline in a sidebar panel on the right side of the page
 - Click any heading in the outline to smoothly scroll to that section
 - Highlights the current section in the outline as you scroll through the page
+- Toggle the sidebar visibility with the toolbar button
 - Clean, responsive design that works with any website
 
 ## Installation
@@ -22,10 +23,11 @@ This Firefox extension generates a navigable outline from HTML headings (h1-h6) 
 ## Usage
 
 1. Navigate to any webpage with HTML headings
-2. Click the HTML Outline icon in the Firefox toolbar
-3. View the generated outline in the popup panel
+2. Click the HTML Outline icon in the Firefox toolbar to toggle the sidebar
+3. View the generated outline in the sidebar panel on the right side of the page
 4. Click any heading in the outline to jump to that section of the page
 5. As you scroll through the page, the corresponding heading in the outline will be highlighted
+6. Click the close button (×) in the sidebar header or the toolbar icon again to hide the sidebar
 
 ## Testing
 
@@ -33,7 +35,7 @@ To test the extension:
 
 1. Load the extension as described above
 2. Open the `test.html` file included in this repository
-3. Click the extension icon to see the generated outline
+3. Click the extension icon to toggle the sidebar
 4. Click on different headings in the outline to navigate
 5. Scroll through the page to see the outline highlighting update
 
@@ -43,11 +45,11 @@ To test the extension:
 
 ```
 ├── manifest.json          # Extension manifest file
+├── background/
+│   └── background.js      # Background script for handling toolbar button clicks
 ├── content/
-│   └── content.js         # Content script for extracting headings
-├── popup/
-│   ├── popup.html         # Popup UI
-│   └── popup.js           # Popup script
+│   ├── content.js         # Content script for extracting headings and managing sidebar
+│   └── sidebar.css        # Styles for the sidebar
 └── icons/
     ├── icon.svg           # Source icon
     └── README.md          # Icon creation instructions

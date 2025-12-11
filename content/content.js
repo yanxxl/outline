@@ -1,5 +1,51 @@
 // Content script to extract headings from the page
 
+// Create sidebar element
+function createSidebar() {
+  // Check if sidebar already exists
+  if (document.getElementById('html-outline-sidebar')) {
+    return;
+  }
+  
+  const sidebar = document.createElement('div');
+  sidebar.id = 'html-outline-sidebar';
+  
+  sidebar.innerHTML = `
+    <div id="html-outline-header">
+      <h2 id="html-outline-title">Page Outline</h2>
+      <button id="html-outline-close">&times;</button>
+    </div>
+    <div id="html-outline-container">
+      <div class="html-outline-no-headings">Loading outline...</div>
+    </div>
+    <div class="html-outline-instructions">
+      Click on any heading to navigate to that section of the page.
+    </div>
+  `;
+  
+  document.body.appendChild(sidebar);
+  
+  // Add event listeners
+  document.getElementById('html-outline-close').addEventListener('click', toggleSidebar);
+  
+  // Load headings
+  loadOutline();
+}
+
+// Toggle sidebar visibility
+function toggleSidebar() {
+  const sidebar = document.getElementById('html-outline-sidebar');
+  if (sidebar) {
+    sidebar.classList.toggle('open');
+  }
+}
+
+// Load and display outline
+function loadOutline() {
+  const headings = extractHeadings();
+  displayOutline(headings);
+}
+
 function extractHeadings() {
   const headings = [];
   const headingElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
@@ -20,6 +66,32 @@ function extractHeadings() {
   });
   
   return headings;
+}
+
+function displayOutline(headings) {
+  const container = document.getElementById('html-outline-container');
+  
+  if (!container) return;
+  
+  if (headings.length === 0) {
+    container.innerHTML = '<div class="html-outline-no-headings">No headings found on this page</div>';
+    return;
+  }
+  
+  container.innerHTML = '';
+  
+  headings.forEach(heading => {
+    const item = document.createElement('div');
+    item.className = `html-outline-item html-outline-level-${heading.level}`;
+    item.textContent = heading.text;
+    item.setAttribute('data-id', heading.id);
+    
+    item.addEventListener('click', () => {
+      scrollToHeading(heading.id);
+    });
+    
+    container.appendChild(item);
+  });
 }
 
 // Scroll to a specific heading
@@ -67,13 +139,11 @@ function getCurrentHeading() {
   return currentHeading.id || null;
 }
 
-// Send headings to popup when requested
+// Send message to background script when requested
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'getHeadings') {
-    const headings = extractHeadings();
-    sendResponse({ headings: headings });
-  } else if (request.action === 'scrollToHeading') {
-    scrollToHeading(request.headingId);
+  if (request.action === 'toggleSidebar') {
+    createSidebar();
+    toggleSidebar();
     sendResponse({ success: true });
   } else if (request.action === 'getCurrentHeading') {
     const headingId = getCurrentHeading();
@@ -81,7 +151,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
-// Notify popup when the current heading changes
+// Notify background when the current heading changes
 let lastHeadingId = null;
 window.addEventListener('scroll', () => {
   clearTimeout(window.scrollTimeout);
@@ -89,10 +159,26 @@ window.addEventListener('scroll', () => {
     const currentHeadingId = getCurrentHeading();
     if (currentHeadingId !== lastHeadingId) {
       lastHeadingId = currentHeadingId;
-      chrome.runtime.sendMessage({
-        action: 'headingHighlighted',
-        headingId: currentHeadingId
+      // Highlight the current heading in the sidebar
+      const items = document.querySelectorAll('.html-outline-item');
+      items.forEach(item => {
+        if (item.getAttribute('data-id') === currentHeadingId) {
+          item.style.borderLeftColor = '#007bff';
+          // Only scroll the sidebar if the item is not visible
+          if (document.getElementById('html-outline-sidebar').classList.contains('open')) {
+            item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else {
+          item.style.borderLeftColor = 'transparent';
+        }
       });
     }
   }, 100);
 });
+
+// Create sidebar when the page loads
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', createSidebar);
+} else {
+  createSidebar();
+}
