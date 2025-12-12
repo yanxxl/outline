@@ -13,6 +13,7 @@ function createSidebar() {
     sidebar.id = 'html-outline-sidebar';
     
     sidebar.innerHTML = `
+      <div id="html-outline-resize-handle"></div>
       <div id="html-outline-header">
         <h2 id="html-outline-title">Page Outline</h2>
         <button id="html-outline-close">&times;</button>
@@ -22,6 +23,7 @@ function createSidebar() {
       </div>
       <div class="html-outline-instructions">
         Click on any heading to navigate to that section of the page.
+        Drag the left edge to resize.
       </div>
     `;
     
@@ -29,6 +31,9 @@ function createSidebar() {
     
     // Add event listeners
     document.getElementById('html-outline-close').addEventListener('click', toggleSidebar);
+    
+    // Add resize functionality
+    addResizeFunctionality(sidebar);
     
     // Load headings
     loadOutline();
@@ -47,6 +52,43 @@ function toggleSidebar() {
   if (sidebar) {
     sidebar.classList.toggle('open');
   }
+}
+
+// Add resize functionality to the sidebar
+function addResizeFunctionality(sidebar) {
+  const resizeHandle = document.getElementById('html-outline-resize-handle');
+  if (!resizeHandle) return;
+  
+  let isResizing = false;
+  let startX;
+  let startWidth;
+  
+  resizeHandle.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    startX = e.clientX;
+    startWidth = parseInt(document.defaultView.getComputedStyle(sidebar).width, 10);
+    document.body.style.cursor = 'col-resize';
+    e.preventDefault();
+  });
+  
+  document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    
+    const width = startWidth - (e.clientX - startX);
+    // Set minimum and maximum width
+    if (width > 200 && width < 800) {
+      sidebar.style.width = width + 'px';
+      // Adjust the hidden position based on new width
+      if (!sidebar.classList.contains('open')) {
+        sidebar.style.right = (-width - 10) + 'px';
+      }
+    }
+  });
+  
+  document.addEventListener('mouseup', () => {
+    isResizing = false;
+    document.body.style.cursor = '';
+  });
 }
 
 // Load and display outline
